@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Ouvrir dans Marvel Comics</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;font:17px/1.45 system-ui,sans-serif;background:light-dark(#fff,#17171a);color:light-dark(#141416,#f4f3f1)}
+h1{font-size:26px;margin:0}p{margin:0 0 8px}
+a{display:block;padding:15px 24px;border-radius:8px;font-weight:700;text-decoration:none;border:2px solid #d3202b}
+#app{background:#d3202b;color:#fff}#web{color:inherit}
+[hidden]{display:none}
+</style></head><body>
+<h1 id="t">Ouverture de Marvel Comics</h1>
+<p id="p">Si rien ne se passe, appuie sur le bouton.</p>
+<a id="app">Ouvrir dans l'app</a><a id="web">Lire sur le site</a>
+<script>
+{
+// Relais pour la feuille Google : lire.html#<numéro du lecteur Marvel>
+const $=i=>document.getElementById(i),go=()=>{
+ const id=location.hash.slice(1);
+ if(!/^\d{1,9}$/.test(id)){$('t').textContent='Lien incomplet';$('p').textContent='Reviens à la feuille et réessaie.';$('app').hidden=$('web').hidden=true;return}
+ const web='https://www.marvelcomicsapp.com/viewer/'+id,droid=/Android/i.test(navigator.userAgent);
+ const app=droid?`intent://viewer?issueId=${id}#Intent;scheme=marvelcomicsapp;package=com.webtoon.marvelcomics;S.browser_fallback_url=${encodeURIComponent(web)};end`:'marvelcomicsapp://viewer?issueId='+id;
+ $('web').href=web;$('app').href=app;
+ if(matchMedia('(pointer:coarse)').matches)location.href=app;else location.replace(web);
+};
+addEventListener('hashchange',go);go();
+}
+</script></body></html>
