@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Ma route Marvel</title>
+<meta name="claude:search" content="Suivi de lecture de comics Marvel en français : 343 numéros en VO répartis en 37 sagas et 3 actes, de 2004 à 2026. On coche les numéros lus, on voit le prochain à lire et on ouvre chaque numéro dans l'app Marvel Comics. En-tête rouge avec un mur de tranches de comics qui se remplit. Aussi : reading order, checklist, tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Ma route Marvel"><meta name="theme-color" content="#d3202b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Passion+One:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17171a);--ink:light-dark(#141416,#f4f3f1);--mute:light-dark(#5b5b62,#adadb5);--line:light-dark(#dcdce0,#36363c);--soft:light-dark(#f3f3f5,#222226);--red:light-dark(#d3202b,#a8141e);--link:light-dark(#0b57c2,#8dbcff);--yel:#ffd91a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:124px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,.big{font-family:"Passion One",Impact,sans-serif;font-weight:400;line-height:1.05}
+.in{max-width:960px;margin:auto;padding-inline:16px}
+button,a.go,input{font:inherit;min-height:44px;border-radius:6px}
+button{cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--red);color:#fff;padding:22px 0 20px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(34px,7vw,50px)}
+.top .big{font-size:clamp(34px,7vw,50px)}.top .big small{font-size:.55em}
+.wall{display:flex;flex-wrap:wrap;gap:9px 7px;margin:18px 0 14px}
+.wall div{display:flex;gap:1px;cursor:pointer;border-bottom:3px solid #ffffff80;padding-bottom:2px}
+.wall i{width:4px;height:26px;background:#00000047;border-radius:1px 1px 0 0;transition:background .2s}
+.wall i.r{background:#fff}.wall i.n{background:var(--yel)}
+@media(min-width:700px){.wall i{width:6px;height:34px}}
+.facts{display:flex;flex-wrap:wrap;gap:2px 18px;font-weight:500}
+</style>
+<header><div class="in">
+<div class="top"><h1>Ma route Marvel</h1><div class="big"><span id="cnt">0</span><small> lus sur 343</small></div></div>
+<div class="wall" id="wall" aria-hidden="true"></div>
+<div class="facts"><span id="left"></span><span id="arcs"></span><span id="sync" role="status"></span></div>
+</div></header>
+
+<style>
+.next{background:var(--yel);color:#141416;padding:20px 0 22px}
+.next h2{font-size:clamp(32px,6.5vw,46px);margin:2px 0 4px;text-wrap:balance}
+.next p{font-weight:500}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.act>*{border-radius:6px;flex:1 1 200px;display:flex;align-items:center;justify-content:center;font-weight:700;padding:10px 16px;min-height:50px;border:2px solid #141416;text-decoration:none;text-align:center}
+.act a{background:#141416;color:#fff}.act button{background:transparent}
+.via{margin-top:8px}.via button{border:0;background:none;padding:0 4px;font-weight:700;text-decoration:underline}
+.next :focus-visible{outline-color:#0b57c2}
+</style>
+<section class="next" aria-label="Prochain numéro"><div class="in">
+<p id="nArc"></p><h2 id="nT"></h2><p id="nPos"></p>
+<div class="act" id="nAct"><a id="nGo" target="_blank" rel="noopener">Lire dans Marvel Comics</a><button id="nOk">Lu, au suivant</button></div>
+<p class="via"><span id="viaT"></span> <button id="via"></button></p>
+</div></section>
+
+<style>
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.bar .in{display:flex;flex-wrap:wrap;gap:8px}
+.bar input{flex:1 1 220px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);padding:0 12px;font-size:16px}
+.seg{display:flex;flex:1 1 260px;gap:4px;background:var(--soft);border-radius:8px;padding:3px}
+.seg button{flex:1;border:0;background:none;font-weight:600;padding:0 8px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.actt{display:flex;justify-content:space-between;align-items:end;gap:14px;padding:34px 0 10px;border-bottom:4px solid var(--red)}
+.actt h2{font-size:clamp(26px,5vw,34px);text-wrap:balance}.actt span{flex:none;color:var(--mute);font-weight:600}
+.arc{border-bottom:1px solid var(--line)}
+.arc h3{font:inherit}
+.hd{width:100%;border:0;background:none;text-align:left;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0;border-radius:0}
+.hd b{font-size:18px;font-weight:700;line-height:1.25}.hd em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.hd small{font-size:14px;color:var(--mute)}
+.hd u{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.hd u i{display:block;height:100%;background:var(--red);transition:width .25s}
+.done .hd b{color:var(--mute)}.done .hd u i{background:var(--ink)}
+.bd{padding-bottom:16px}.bd p{color:var(--mute);max-width:65ch;margin-bottom:8px}
+.all{border:1px solid var(--mute);background:none;padding:0 14px;font-weight:600;margin-bottom:6px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line)}
+li label{flex:1;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;cursor:pointer}
+li input{appearance:none;flex:none;width:26px;height:26px;min-height:0;border:2px solid var(--mute);border-radius:5px;margin:0;display:grid;place-items:center;cursor:pointer}
+li input:checked{background:var(--red);border-color:var(--red)}
+li input:checked::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+li span b{font-weight:600}li small{display:block;font-size:14px;color:var(--mute)}
+li.r span b{color:var(--mute);font-weight:500}
+li.n{background:light-dark(#fff6bf,#3d3710);margin-inline:-8px;padding-inline:8px}
+a.go{flex:none;display:flex;align-items:center;padding:0 16px;background:var(--soft);color:var(--link);font-weight:700;text-decoration:none;border:1px solid var(--line)}
+#none{padding:40px 0;color:var(--mute)}
+footer{padding:28px 0 90px;color:var(--mute);font-size:14px}
+#toast{position:fixed;z-index:3;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100% - 32px));background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#toast button{border:0;background:none;font-weight:700;padding:0 12px;text-decoration:underline}
+</style>
+<div class="bar"><div class="in">
+<input id="q" type="search" placeholder="Chercher une saga ou une série" aria-label="Chercher une saga ou une série">
+<div class="seg" id="seg"><button data-f="all">Tout</button><button data-f="todo">À lire</button><button data-f="spidey">Spidey</button></div>
+</div></div>
+<main class="in"><div id="list"></div><p id="none" hidden>Aucune saga ne correspond.</p></main>
+<style>
+.mv{border-top:1px solid var(--line);padding-top:18px;margin-bottom:22px;color:var(--ink);font-size:16px}
+.mv h2{font-size:24px}.mv p{margin:4px 0 10px;color:var(--mute)}
+.mv div{display:flex;flex-wrap:wrap;gap:8px}.mv button{border:1px solid var(--mute);background:none;font-weight:600;padding:0 14px}
+.mv input{flex:1 1 200px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);padding:0 12px}
+</style>
+<footer><div class="in"><section class="mv"><h2>Changer d'appareil</h2><p>Copie ta progression ici, puis colle le code sur l'autre appareil.</p><div><button id="cp">Copier ma progression</button><input id="code" placeholder="Coller un code" aria-label="Code de progression" autocomplete="off"><button id="im">Importer</button></div></section>Projet perso, sans lien avec Marvel. La lecture demande un abonnement Marvel Comics. Liens d'après comicbookreadingorders.com et le projet Recap Page.</div></footer>
+<div id="toast" role="status" hidden><span></span><button>Annuler</button></div>
+
+<script type="application/json" id="data">[
+{"n":"La chute des Avengers et l'ère du Recensement","y":"2004–2010","a":[
+{"n":"Avengers Disassembled","y":"2004","t":"","d":"","i":[["Avengers",1998,"500",59],["Avengers",1998,"501",60],["Avengers",1998,"502",61],["Avengers",1998,"503",62],["Avengers Finale",2005,"1",940]]},
+{"n":"House of M","y":"2005","t":"","d":"","i":[["House of M",2005,"1",1703],["House of M",2005,"2",1701],["House of M",2005,"3",1705],["House of M",2005,"4",1706],["House of M",2005,"5",1707],["House of M",2005,"6",9561],["House of M",2005,"7",1708],["House of M",2005,"8",1712]]},
+{"n":"Spider-Man: The Other","y":"2005–2006","t":"Spidey","d":"Crossover en 12 parties, à alterner entre les trois séries.","i":[["Friendly Neighborhood Spider-Man",2005,"1",1847],["Marvel Knights Spider-Man",2004,"19",1345],["Amazing Spider-Man",1999,"525",1110],["Friendly Neighborhood Spider-Man",2005,"2",1850],["Marvel Knights Spider-Man",2004,"20",1346],["Amazing Spider-Man",1999,"526",1113],["Friendly Neighborhood Spider-Man",2005,"3",1855],["Marvel Knights Spider-Man",2004,"21",1349],["Amazing Spider-Man",1999,"527",1116],["Friendly Neighborhood Spider-Man",2005,"4",1857],["Marvel Knights Spider-Man",2004,"22",1348],["Amazing Spider-Man",1999,"528",1114]]},
+{"n":"Civil War","y":"2006–2007","t":"","d":"Peter dévoile son identité au monde.","i":[["Civil War",2006,"1",2199],["Civil War",2006,"2",2201],["Civil War",2006,"3",2202],["Civil War",2006,"4",2200],["Civil War",2006,"5",2203],["Civil War",2006,"6",2204],["Civil War",2006,"7",2205],["Amazing Spider-Man",1999,"529",1115],["Amazing Spider-Man",1999,"530",1117],["Amazing Spider-Man",1999,"531",1119],["Amazing Spider-Man",1999,"532",1118],["Amazing Spider-Man",1999,"533",1120],["Amazing Spider-Man",1999,"534",1122],["Amazing Spider-Man",1999,"535",1123],["Amazing Spider-Man",1999,"536",1121],["Amazing Spider-Man",1999,"537",1124],["Amazing Spider-Man",1999,"538",1125]]},
+{"n":"Spider-Man: Back in Black","y":"2007","t":"Spidey","d":"Les conséquences sombres de son démasquage.","i":[["Amazing Spider-Man",1999,"539",1126],["Amazing Spider-Man",1999,"540",1127],["Amazing Spider-Man",1999,"541",4423],["Amazing Spider-Man",1999,"542",8614],["Amazing Spider-Man",1999,"543",8615]]},
+{"n":"Spider-Man: One More Day","y":"2007","t":"Spidey","d":"Le pacte avec Méphisto.","i":[["Amazing Spider-Man",1999,"544",8617],["Friendly Neighborhood Spider-Man",2005,"24",35976],["Sensational Spider-Man",2006,"41",9736],["Amazing Spider-Man",1999,"545",8616]]},
+{"n":"Brand New Day","y":"2008","t":"Solo Spidey","d":"Le nouveau départ de Peter.","i":[["Amazing Spider-Man",1999,"546",8618],["Amazing Spider-Man",1999,"547",8619],["Amazing Spider-Man",1999,"548",8620]]},
+{"n":"Secret Invasion","y":"2008","t":"","d":"","i":[["Secret Invasion",2008,"1",22024],["Secret Invasion",2008,"2",22027],["Secret Invasion",2008,"3",22031],["Secret Invasion",2008,"4",22032],["Secret Invasion",2008,"5",22029],["Secret Invasion",2008,"6",22034],["Secret Invasion",2008,"7",22041],["Secret Invasion",2008,"8",22038]]},
+{"n":"Dark Reign","y":"2008–2009","t":"","d":"Avec l'arc New Ways to Die : Norman Osborn à la tête de la sécurité mondiale.","i":[["Dark Avengers",2009,"1",22606],["Dark Avengers",2009,"2",22612],["Dark Avengers",2009,"3",22610],["Dark Avengers",2009,"4",22609],["Dark Avengers",2009,"5",22611],["Dark Avengers",2009,"6",22615],["Amazing Spider-Man",1999,"568",8640],["Amazing Spider-Man",1999,"569",8643],["Amazing Spider-Man",1999,"570",8644],["Amazing Spider-Man",1999,"571",8646],["Amazing Spider-Man",1999,"572",8648],["Amazing Spider-Man",1999,"573",8650]]},
+{"n":"Siege","y":"2010","t":"","d":"La chute d'Osborn.","i":[["Siege",2010,"1",14373],["Siege",2010,"2",14374],["Siege",2010,"3",14378],["Siege",2010,"4",14379]]}]},
+{"n":"Superior Spider-Man et la route vers Secret Wars","y":"2010–2016","a":[
+{"n":"Spider-Man: Big Time","y":"2010–2011","t":"Solo Spidey","d":"Peter rejoint Horizon Labs.","i":[["Amazing Spider-Man",1999,"648",36741],["Amazing Spider-Man",1999,"649",8749],["Amazing Spider-Man",1999,"650",8752],["Amazing Spider-Man",1999,"651",8753],["Amazing Spider-Man",1999,"652",8750],["Amazing Spider-Man",1999,"653",8751],["Amazing Spider-Man",1999,"654",8754],["Amazing Spider-Man",1999,"655",8755],["Amazing Spider-Man",1999,"656",8757]]},
+{"n":"Spider-Island","y":"2011","t":"Spidey","d":"","i":[["Amazing Spider-Man",1999,"666",8767],["Amazing Spider-Man",1999,"667",8769],["Amazing Spider-Man",1999,"668",8766],["Amazing Spider-Man",1999,"669",8771],["Amazing Spider-Man",1999,"670",8770],["Amazing Spider-Man",1999,"671",8772],["Amazing Spider-Man",1999,"672",8774],["Amazing Spider-Man",1999,"673",8776]]},
+{"n":"Avengers vs. X-Men","y":"2012","t":"","d":"","i":[["Avengers Vs. X-Men",2012,"0",16378],["Avengers Vs. X-Men",2012,"1",16379],["Avengers Vs. X-Men",2012,"2",16374],["Avengers Vs. X-Men",2012,"3",16381],["Avengers Vs. X-Men",2012,"4",16383],["Avengers Vs. X-Men",2012,"5",16384],["Avengers Vs. X-Men",2012,"6",16386],["Avengers Vs. X-Men",2012,"7",16388],["Avengers Vs. X-Men",2012,"8",16392],["Avengers Vs. X-Men",2012,"9",16400],["Avengers Vs. X-Men",2012,"10",16398],["Avengers Vs. X-Men",2012,"11",16397],["Avengers Vs. X-Men",2012,"12",16401]]},
+{"n":"Spider-Man: Ends of the Earth","y":"2012","t":"Solo Spidey","d":"Le plan final du Docteur Octopus.","i":[["Amazing Spider-Man",1999,"682",8784],["Amazing Spider-Man",1999,"683",8785],["Amazing Spider-Man",1999,"684",8786],["Amazing Spider-Man",1999,"685",8789],["Amazing Spider-Man",1999,"686",8787],["Amazing Spider-Man",1999,"687",8788]]},
+{"n":"Spider-Man: Dying Wish","y":"2012","t":"Spidey","d":"L'échange d'esprits.","i":[["Amazing Spider-Man",1999,"698",8798],["Amazing Spider-Man",1999,"699",8802],["Amazing Spider-Man",1999,"700",8801]]},
+{"n":"Superior Spider-Man","y":"2013–2014","t":"Spidey","d":"Inclut Goblin Nation à la fin.","i":[["Superior Spider-Man",2013,"1",17045],["Superior Spider-Man",2013,"2",17040],["Superior Spider-Man",2013,"3",17041],["Superior Spider-Man",2013,"4",17044],["Superior Spider-Man",2013,"5",17051],["Superior Spider-Man",2013,"6",17049],["Superior Spider-Man",2013,"7",17053],["Superior Spider-Man",2013,"8",17054],["Superior Spider-Man",2013,"9",17055],["Superior Spider-Man",2013,"10",17057],["Superior Spider-Man",2013,"11",17063],["Superior Spider-Man",2013,"12",17064],["Superior Spider-Man",2013,"13",17062],["Superior Spider-Man",2013,"14",17069],["Superior Spider-Man",2013,"15",17068],["Superior Spider-Man",2013,"16",17066],["Superior Spider-Man",2013,"17",17070],["Superior Spider-Man",2013,"18",17071],["Superior Spider-Man",2013,"19",17072],["Superior Spider-Man",2013,"20",17073],["Superior Spider-Man",2013,"21",17074],["Superior Spider-Man",2013,"22",17076],["Superior Spider-Man",2013,"23",17075],["Superior Spider-Man",2013,"24",17078],["Superior Spider-Man",2013,"25",17080],["Superior Spider-Man",2013,"26",17077],["Superior Spider-Man",2013,"27",17079],["Superior Spider-Man",2013,"28",17081],["Superior Spider-Man",2013,"29",17082],["Superior Spider-Man",2013,"30",36673],["Superior Spider-Man",2013,"31",17083]]},
+{"n":"Infinity","y":"2013","t":"","d":"Ordre exact, numéro par numéro.","i":[["New Avengers",2013,"7",17037],["Avengers",2012,"14",16920],["Avengers",2012,"15",16929],["Avengers",2012,"16",16927],["Avengers",2012,"17",16930],["Infinity",2013,"1",17397],["New Avengers",2013,"8",17032],["Avengers",2012,"18",16933],["New Avengers",2013,"9",17034],["Infinity",2013,"2",17395],["New Avengers",2013,"10",17036],["Avengers",2012,"19",16935],["Infinity",2013,"3",17396],["Avengers",2012,"20",16932],["Infinity",2013,"4",17400],["Avengers",2012,"21",16937],["New Avengers",2013,"11",17039],["Infinity",2013,"5",17402],["Avengers",2012,"22",16943],["Avengers",2012,"23",16940],["Infinity",2013,"6",17404],["New Avengers",2013,"12",17042]]},
+{"n":"Spider-Verse","y":"2014–2015","t":"Spidey","d":"","i":[["Amazing Spider-Man",2014,"9",17898],["Amazing Spider-Man",2014,"10",17899],["Amazing Spider-Man",2014,"11",17903],["Amazing Spider-Man",2014,"12",17904],["Amazing Spider-Man",2014,"13",17905],["Amazing Spider-Man",2014,"14",12014],["Amazing Spider-Man",2014,"15",12015]]},
+{"n":"Time Runs Out","y":"2014–2015","t":"","d":"Source directe d'Avengers: Doomsday. Ordre exact.","i":[["Avengers",2012,"35",16967],["New Avengers",2013,"24",17067],["Avengers",2012,"36",16966],["New Avengers",2013,"25",11832],["Avengers",2012,"37",16971],["New Avengers",2013,"26",11833],["Avengers",2012,"38",16972],["New Avengers",2013,"27",11835],["Avengers",2012,"39",16968],["New Avengers",2013,"28",11836],["Avengers",2012,"40",16970],["New Avengers",2013,"29",11834],["Avengers",2012,"41",16974],["New Avengers",2013,"30",11837],["Avengers",2012,"42",16976],["New Avengers",2013,"31",11839],["New Avengers",2013,"32",11840],["Avengers",2012,"43",16979],["New Avengers",2013,"33",11838],["Avengers",2012,"44",16975]]},
+{"n":"Secret Wars","y":"2015–2016","t":"","d":"Source du film Avengers: Secret Wars.","i":[["Secret Wars",2015,"1",12474],["Secret Wars",2015,"2",12475],["Secret Wars",2015,"3",12472],["Secret Wars",2015,"4",12480],["Secret Wars",2015,"5",12482],["Secret Wars",2015,"6",12483],["Secret Wars",2015,"7",12486],["Secret Wars",2015,"8",12488],["Secret Wars",2015,"9",12485]]}]},
+{"n":"Le nouvel univers Marvel","y":"2016–2026","a":[
+{"n":"Civil War II","y":"2016","t":"","d":"","i":[["Civil War II",2016,"0",28316],["Civil War II",2016,"1",28313],["Civil War II",2016,"2",28317],["Civil War II",2016,"3",28315],["Civil War II",2016,"4",28320],["Civil War II",2016,"5",28325],["Civil War II",2016,"6",28319],["Civil War II",2016,"7",28329],["Civil War II",2016,"8",35644]]},
+{"n":"Dead No More: The Clone Conspiracy","y":"2016–2017","t":"Spidey","d":"","i":[["The Clone Conspiracy",2016,"1",28550],["The Clone Conspiracy",2016,"2",28552],["The Clone Conspiracy",2016,"3",28553],["The Clone Conspiracy",2016,"4",28557],["The Clone Conspiracy",2016,"5",28560],["Amazing Spider-Man",2015,"19",27328],["Amazing Spider-Man",2015,"20",27330],["Amazing Spider-Man",2015,"21",27329],["Amazing Spider-Man",2015,"22",27332],["Amazing Spider-Man",2015,"23",27334],["Amazing Spider-Man",2015,"24",27333]]},
+{"n":"Secret Empire","y":"2017","t":"","d":"","i":[["Secret Empire",2017,"0",35649],["Secret Empire",2017,"1",35632],["Secret Empire",2017,"2",29149],["Secret Empire",2017,"3",35651],["Secret Empire",2017,"4",29150],["Secret Empire",2017,"5",29154],["Secret Empire",2017,"6",29155],["Secret Empire",2017,"7",29158],["Secret Empire",2017,"8",29159],["Secret Empire",2017,"9",29157],["Secret Empire",2017,"10",29161]]},
+{"n":"Amazing Spider-Man: Back to Basics","y":"2018","t":"Solo Spidey","d":"Début du run de Nick Spencer.","i":[["Amazing Spider-Man",2018,"1",29922],["Amazing Spider-Man",2018,"2",29930],["Amazing Spider-Man",2018,"3",35868],["Amazing Spider-Man",2018,"4",29928],["Amazing Spider-Man",2018,"5",29932]]},
+{"n":"Spider-Geddon","y":"2018","t":"Spidey","d":"","i":[["Spider-Geddon",2018,"0",30101],["Spider-Geddon",2018,"1",30102],["Spider-Geddon",2018,"2",30103],["Spider-Geddon",2018,"3",30106],["Spider-Geddon",2018,"4",30109],["Spider-Geddon",2018,"5",30110]]},
+{"n":"War of the Realms","y":"2019","t":"","d":"","i":[["War of the Realms",2019,"1",30543],["War of the Realms",2019,"2",30542],["War of the Realms",2019,"3",30546],["War of the Realms",2019,"4",30550],["War of the Realms",2019,"5",30547],["War of the Realms",2019,"6",30552]]},
+{"n":"Absolute Carnage","y":"2019","t":"Spidey / Venom","d":"","i":[["Absolute Carnage",2019,"1",31792],["Absolute Carnage",2019,"2",31787],["Absolute Carnage",2019,"3",31790],["Absolute Carnage",2019,"4",31799],["Absolute Carnage",2019,"5",31794]]},
+{"n":"Amazing Spider-Man: Last Remains","y":"2020","t":"Solo Spidey","d":"L'arc majeur de Kindred et du Bouffon Vert.","i":[["Amazing Spider-Man",2018,"50",31422],["Amazing Spider-Man",2018,"51",31427],["Amazing Spider-Man",2018,"52",31428],["Amazing Spider-Man",2018,"53",31429],["Amazing Spider-Man",2018,"54",31434],["Amazing Spider-Man",2018,"55",35733]]},
+{"n":"King in Black","y":"2020–2021","t":"","d":"","i":[["King in Black",2020,"1",32823],["King in Black",2020,"2",32827],["King in Black",2020,"3",32822],["King in Black",2020,"4",32825],["King in Black",2020,"5",32831]]},
+{"n":"Devil's Reign","y":"2021–2022","t":"","d":"","i":[["Devil's Reign",2021,"1",33610],["Devil's Reign",2021,"2",33605],["Devil's Reign",2021,"3",33615],["Devil's Reign",2021,"4",33616],["Devil's Reign",2021,"5",33613],["Devil's Reign",2021,"6",33619]]},
+{"n":"A.X.E.: Judgment Day","y":"2022","t":"","d":"Le tie-in Amazing Spider-Man #10 est centré sur Peter.","i":[["A.X.E.: Judgment Day",2022,"1",34454],["A.X.E.: Judgment Day",2022,"2",34450],["A.X.E.: Judgment Day",2022,"3",34452],["A.X.E.: Judgment Day",2022,"4",34458],["A.X.E.: Judgment Day",2022,"5",34460],["A.X.E.: Judgment Day",2022,"6",34461],["Amazing Spider-Man",2022,"10",34086]]},
+{"n":"Dark Web","y":"2022–2023","t":"Spidey / X-Men","d":"","i":[["Dark Web",2022,"1",34807],["Amazing Spider-Man",2022,"15",34093],["Amazing Spider-Man",2022,"16",34100],["Amazing Spider-Man",2022,"17",34099],["Amazing Spider-Man",2022,"18",34102],["Dark Web Finale",2023,"1",34897]]},
+{"n":"Gang War","y":"2023–2024","t":"Spidey","d":"","i":[["Amazing Spider-Man: Gang War First Strike",2023,"1",23618],["Amazing Spider-Man",2022,"39",34140],["Amazing Spider-Man",2022,"40",34142],["Amazing Spider-Man",2022,"41",34143],["Amazing Spider-Man",2022,"42",34147],["Amazing Spider-Man",2022,"43",34148],["Amazing Spider-Man",2022,"44",34145]]},
+{"n":"Blood Hunt","y":"2024","t":"","d":"","i":[["Blood Hunt",2024,"1",23968],["Blood Hunt",2024,"2",23964],["Blood Hunt",2024,"3",23967],["Blood Hunt",2024,"4",23974],["Blood Hunt",2024,"5",23971]]},
+{"n":"Venom War","y":"2024","t":"Spidey / Venom","d":"","i":[["Venom War",2024,"1",36051],["Venom War",2024,"2",24300],["Venom War",2024,"3",24301],["Venom War",2024,"4",24302],["Venom War",2024,"5",24307],["Venom War: Spider-Man",2024,"1",24328],["Venom War: Spider-Man",2024,"2",36055],["Venom War: Spider-Man",2024,"3",24329],["Venom War: Spider-Man",2024,"4",24338]]},
+{"n":"One World Under Doom","y":"2025","t":"","d":"","i":[["One World Under Doom",2025,"1",24906],["One World Under Doom",2025,"2",24905],["One World Under Doom",2025,"3",24907],["One World Under Doom",2025,"4",24909],["One World Under Doom",2025,"5",24914],["One World Under Doom",2025,"6",24916],["One World Under Doom",2025,"7",24912],["One World Under Doom",2025,"8",24920],["One World Under Doom",2025,"9",24924]]},
+{"n":"Ultimate Spider-Man","y":"2024–2026","t":"Bonus","d":"Univers alternatif de Jonathan Hickman, à lire quand tu veux après Secret Wars.","i":[["Ultimate Spider-Man",2024,"1",23719],["Ultimate Spider-Man",2024,"2",23722],["Ultimate Spider-Man",2024,"3",36023],["Ultimate Spider-Man",2024,"4",23724],["Ultimate Spider-Man",2024,"5",23728],["Ultimate Spider-Man",2024,"6",23730],["Ultimate Spider-Man",2024,"7",23731],["Ultimate Spider-Man",2024,"8",23732],["Ultimate Spider-Man",2024,"9",23729],["Ultimate Spider-Man",2024,"10",23737],["Ultimate Spider-Man",2024,"11",23733],["Ultimate Spider-Man",2024,"12",23734],["Ultimate Spider-Man",2024,"13",23736],["Ultimate Spider-Man",2024,"14",23744],["Ultimate Spider-Man",2024,"15",23742],["Ultimate Spider-Man",2024,"16",23745],["Ultimate Spider-Man",2024,"17",23746],["Ultimate Spider-Man",2024,"18",23747],["Ultimate Spider-Man",2024,"19",23748],["Ultimate Spider-Man",2024,"20",23749],["Ultimate Spider-Man",2024,"21",23750],["Ultimate Spider-Man",2024,"22",23755],["Ultimate Spider-Man",2024,"23",23756],["Ultimate Spider-Man",2024,"24",23763]]}]}]</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='route-marvel-v1';
+const ACTS=JSON.parse($('data').textContent);
+const ARCS=ACTS.flatMap(a=>a.a),ALL=[];
+ARCS.forEach((a,k)=>{a.k=k;a.i=a.i.map(([t,y,n,v])=>{const o={t,y,n,v:String(v),a};ALL.push(o);return o})});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,' ').trim();
+// Affichée par Claude, la page ne peut pas lancer une autre app : seuls les liens web y marchent.
+// Hébergée seule, elle ouvre directement l'app Marvel Comics (iOS et Android).
+const solo=self===top&&!window.claude,droid=/Android/i.test(navigator.userAgent);
+let app=solo&&matchMedia('(pointer:coarse)').matches;
+if(solo)try{const m=localStorage.getItem(KEY+'-lien');if(m)app=m==='app'}catch{}
+const web=o=>'https://www.marvelcomicsapp.com/viewer/'+o.v;
+const url=o=>!app?web(o):droid?`intent://viewer?issueId=${o.v}#Intent;scheme=marvelcomicsapp;package=com.webtoon.marvelcomics;S.browser_fallback_url=${encodeURIComponent(web(o))};end`:'marvelcomicsapp://viewer?issueId='+o.v;
+const aim=(e,o)=>{e.href=url(o);if(app)e.removeAttribute('target');else e.target='_blank'};
+const pl=(n,s)=>n+' '+s+(n>1?'s':'');
+const day=ts=>new Date(ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+
+// log[id] = horodatage : positif si lu, négatif si décoché. Le plus récent gagne entre appareils.
+let log={},open=new Set(),f='all',next=null;
+try{log=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const isR=o=>log[o.v]>0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(log))}catch{}};
+
+$('wall').innerHTML=ARCS.map(a=>`<div data-k="${a.k}" title="${esc(a.n)}">${a.i.map(o=>`<i data-v="${o.v}"></i>`).join('')}</div>`).join('');
+$('list').innerHTML=ACTS.map((A,x)=>`<section data-x="${x}"><div class="actt"><h2>${esc(A.n)}</h2><span>${A.y}</span></div>${A.a.map(a=>`<div class="arc" id="saga-${a.k+1}" data-k="${a.k}"><h3><button class="hd" aria-expanded="false" aria-controls="bd-${a.k}"><b>${esc(a.n)}</b><em></em><small>${a.y}${a.t?' · '+esc(a.t):''}</small><u><i></i></u></button></h3><div class="bd" id="bd-${a.k}" hidden></div></div>`).join('')}</section>`).join('');
+const els=[...document.querySelectorAll('.arc')],bars={};
+document.querySelectorAll('#wall i').forEach(e=>bars[e.dataset.v]=e);
+
+const body=a=>{const b=$('bd-'+a.k);if(b.firstChild)return;
+ b.innerHTML=(a.d?`<p>${esc(a.d)}</p>`:'')+`<button class="all"></button><ul>${a.i.map(o=>`<li data-v="${o.v}"><label><input type="checkbox" id="c-${o.v}"><span><b>${esc(o.t)} #${o.n}</b><small></small></span></label><a class="go" href="${url(o)}" target="_blank" rel="noopener" aria-label="Lire ${esc(o.t)} #${o.n}">Lire</a></li>`).join('')}</ul>`};
+
+function paint(){
+ $('viaT').textContent=app?'Les boutons Lire ouvrent l\'app.':'Les boutons Lire ouvrent le site.';
+ $('via').textContent=app?'Passer au site':'Passer à l\'app';
+ $('via').hidden=!solo;
+ document.querySelectorAll('a.go').forEach(e=>aim(e,{v:e.closest('li').dataset.v}));
+ next=ALL.find(o=>!isR(o))||null;
+ const n=ALL.filter(isR).length,fin=ARCS.filter(a=>a.i.every(isR)).length;
+ $('cnt').textContent=n;
+ $('left').textContent=n<ALL.length?pl(ALL.length-n,'numéro')+' à lire':'Tout est lu';
+ $('arcs').textContent=`${pl(fin,'saga')} sur ${ARCS.length} terminée${fin>1?'s':''}`;
+ for(const o of ALL)bars[o.v].className=isR(o)?'r':o===next?'n':'';
+ $('nAct').hidden=!next;
+ if(next){const a=next.a;$('nArc').textContent='À lire maintenant : '+a.n;$('nT').textContent=next.t+' #'+next.n;$('nPos').textContent=`Série de ${next.y}, numéro ${a.i.indexOf(next)+1} sur ${a.i.length} de la saga`;aim($('nGo'),next);$('nGo').textContent=app?'Lire dans l\'app Marvel':'Lire sur le site Marvel'}
+ else{$('nArc').textContent='343 numéros plus tard';$('nT').textContent='Route terminée';$('nPos').textContent='Tu as lu toutes les sagas de la liste.'}
+ els.forEach((e,k)=>{const a=ARCS[k],r=a.i.filter(isR).length;
+  e.classList.toggle('done',r===a.i.length);
+  e.querySelector('em').textContent=r===a.i.length?'Terminé':r+'/'+a.i.length;
+  e.querySelector('u i').style.width=100*r/a.i.length+'%';
+  const all=e.querySelector('.all');if(!all)return;
+  all.textContent=r===a.i.length?'Tout décocher':'Tout marquer comme lu';
+  e.querySelectorAll('li').forEach((li,j)=>{const o=a.i[j],R=isR(o);li.className=R?'r':o===next?'n':'';li.querySelector('input').checked=R;li.querySelector('small').textContent=R?'Lu le '+day(log[o.v]):'Série de '+o.y});
+ });
+}
+function filter(){
+ const q=fold($('q').value);let shown=0;
+ els.forEach((e,k)=>{const a=ARCS[k];
+  const ok=(f!=='todo'||!a.i.every(isR))&&(f!=='spidey'||/Spid/.test(a.t+a.n))&&(!q||fold(a.n+' '+a.t+' '+a.i.map(o=>o.t+' '+o.n).join(' ')).includes(q)||a.i.some(o=>fold(o.t+' '+o.n)===q));
+  e.hidden=!ok;shown+=ok;
+  const op=open.has(k);if(op)body(a);$('bd-'+k).hidden=!op;e.querySelector('.hd').setAttribute('aria-expanded',op)});
+ document.querySelectorAll('#list section').forEach(s=>s.hidden=!s.querySelector('.arc:not([hidden])'));
+ $('none').hidden=!!shown;
+ document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
+}
+let tm;
+function mark(list,on,msg){
+ const prev=list.map(isR),now=Date.now();
+ list.forEach(o=>{if(isR(o)!==on)log[o.v]=on?now:-now});
+ save();paint();push();
+ clearTimeout(tm);if(!msg){$('toast').hidden=true;return}
+ $('toast').firstChild.textContent=msg;$('toast').hidden=false;
+ $('toast').lastChild.onclick=()=>{const t=Date.now();list.forEach((o,i)=>{if(isR(o)!==prev[i])log[o.v]=prev[i]?t:-t});save();paint();filter();push();$('toast').hidden=true};
+ tm=setTimeout(()=>$('toast').hidden=true,6000);
+}
+const show=k=>{open.add(k);f='all';$('q').value='';filter();paint();els[k].scrollIntoView({block:'start'})};
+
+$('wall').onclick=e=>{const d=e.target.closest('div[data-k]');if(d)show(+d.dataset.k)};
+$('nOk').onclick=()=>{const o=next,k=o.a.k;mark([o],true,`${o.t} #${o.n} marqué comme lu`);
+ if(next&&next.a.k!==k&&open.delete(k)){open.add(next.a.k);filter();paint()}};
+$('list').onclick=e=>{const w=e.target.closest('.arc');if(!w)return;const k=+w.dataset.k,a=ARCS[k];
+ if(e.target.closest('.hd')){open.has(k)?open.delete(k):open.add(k);filter();paint()}
+ else if(e.target.closest('.all')){const on=!a.i.every(isR);mark(a.i,on,on?a.n+' : tout est lu':a.n+' : tout est décoché')}};
+$('list').onchange=e=>{const o=ALL.find(o=>'c-'+o.v===e.target.id);if(o)mark([o],e.target.checked)};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(b){f=b.dataset.f;filter()}};
+$('q').oninput=filter;
+$('via').onclick=()=>{app=!app;try{localStorage.setItem(KEY+'-lien',app?'app':'site')}catch{}paint()};
+
+// Code de transfert : un bit par numéro, dans l'ordre de la liste.
+$('cp').onclick=async()=>{
+ let b='';for(let i=0;i<ALL.length;i+=8){let n=0;for(let j=0;j<8;j++)if(ALL[i+j]&&isR(ALL[i+j]))n|=1<<j;b+=String.fromCharCode(n)}
+ const c='RM1-'+btoa(b);$('code').value=c;
+ try{await navigator.clipboard.writeText(c);$('cp').textContent='Code copié'}catch{$('code').select();$('cp').textContent='Copie le code ci-contre'}
+ setTimeout(()=>$('cp').textContent='Copier ma progression',3000)};
+$('im').onclick=()=>{
+ let b;try{b=atob($('code').value.trim().match(/^RM1-(.+)$/)[1]);if(b.length!==Math.ceil(ALL.length/8))throw 0}catch{$('code').value='';$('code').placeholder='Code non reconnu';return}
+ const l=ALL.filter((o,i)=>b.charCodeAt(i>>3)>>(i&7)&1&&!isR(o));$('code').value='';
+ mark(l,true,l.length?pl(l.length,'numéro')+' ajouté'+(l.length>1?'s':''):'Déjà à jour')};
+
+// Synchronisation avec le compte : un document privé par personne.
+let ref=null,remote=null,exists=false,busy=false;
+const say=t=>$('sync').textContent=t;
+async function push(){
+ if(!ref||!remote||busy)return;
+ const d={};for(const k in log)if(log[k]!==remote[k]&&Math.abs(log[k])>=Math.abs(remote[k]||0))d[k]=log[k];
+ if(!Object.keys(d).length)return;
+ busy=true;let ok=false;
+ try{exists?await ref.update({read:d}):await ref.set({read:{...remote,...d}});exists=true;Object.assign(remote,d);ok=true;say('Synchronisé avec ton compte')}
+ catch{say('Enregistré sur cet appareil')}
+ busy=false;if(ok)push();
+}
+async function sync(){
+ say('Enregistré sur cet appareil');
+ try{
+  const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+  const id=db&&await user?.id();if(!id)return;
+  ref=db.doc('data/users/'+id+'/progress');
+  ref.onSnapshot(s=>{
+   const r=s.data()?.read||{};let ch=false;
+   for(const k in r)if(typeof r[k]==='number'&&Math.abs(r[k])>Math.abs(log[k]||0)){log[k]=r[k];ch=true}
+   if(ch){save();paint()}
+   if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;
+   exists=s.exists;remote={...r};say('Synchronisé avec ton compte');push();
+  },()=>{ref=null;say('Enregistré sur cet appareil')});
+ }catch{}
+}
+addEventListener('online',()=>push());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)push()});
+
+function start(d){
+ d=d||{};if(d.q)$('q').value=d.q;if(d.f)f=d.f;
+ paint();open=new Set(d.open||(next?[next.a.k]:[]));filter();paint();sync();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({q:$('q').value,f,open:[...open]}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body></html>
