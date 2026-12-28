@@ -23,7 +23,9 @@ const $=i=>document.getElementById(i),go=()=>{
  const web='https://www.marvelcomicsapp.com/viewer/'+id,droid=/Android/i.test(navigator.userAgent);
  const app=droid?`intent://viewer?issueId=${id}#Intent;scheme=marvelcomicsapp;package=com.webtoon.marvelcomics;S.browser_fallback_url=${encodeURIComponent(web)};end`:'marvelcomicsapp://viewer?issueId='+id;
  $('web').href=web;$('app').href=app;
- if(matchMedia('(pointer:coarse)').matches)location.href=app;else location.replace(web);
+ // Mobile et tablette : l'appli. Un iPad se présente comme un Mac, mais avec un écran tactile.
+ const mobile=droid||/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+ if(mobile)location.href=app;else location.replace(web);
 };
 addEventListener('hashchange',go);go();
 }
