@@ -96,9 +96,13 @@ footer{padding:28px 0 90px;color:var(--mute);font-size:14px}
 .mv{border-top:1px solid var(--line);padding-top:18px;margin-bottom:22px;color:var(--ink);font-size:16px}
 .mv h2{font-size:24px}.mv p{margin:4px 0 10px;color:var(--mute)}
 .mv div{display:flex;flex-wrap:wrap;gap:8px}.mv button{border:1px solid var(--mute);background:none;font-weight:600;padding:0 14px}
+.mv a.go{border-radius:6px}
 .mv input{flex:1 1 200px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);padding:0 12px}
 </style>
-<footer><div class="in"><section class="mv"><h2>Changer d'appareil</h2><p>Copie ta progression ici, puis colle le code sur l'autre appareil.</p><div><button id="cp">Copier ma progression</button><input id="code" placeholder="Coller un code" aria-label="Code de progression" autocomplete="off"><button id="im">Importer</button></div></section>Projet perso, sans lien avec Marvel. La lecture demande un abonnement Marvel Comics. Liens d'après comicbookreadingorders.com et le projet Recap Page.</div></footer>
+<footer><div class="in"><section class="mv" id="gist" hidden><h2>Sauvegarde en ligne</h2>
+<p id="gT"></p>
+<div id="gOff"><a class="go" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Ma%20route%20Marvel" target="_blank" rel="noopener">Créer une clé GitHub</a><input id="gK" type="password" placeholder="Coller la clé" aria-label="Clé d'accès GitHub" autocomplete="off"><button id="gC">Connecter</button></div>
+<div id="gOn"><button id="gN">Synchroniser maintenant</button><button id="gD">Déconnecter cet appareil</button></div></section><section class="mv"><h2>Changer d'appareil</h2><p>Copie ta progression ici, puis colle le code sur l'autre appareil.</p><div><button id="cp">Copier ma progression</button><input id="code" placeholder="Coller un code" aria-label="Code de progression" autocomplete="off"><button id="im">Importer</button></div></section>Projet perso, sans lien avec Marvel. La lecture demande un abonnement Marvel Comics. Liens d'après comicbookreadingorders.com et le projet Recap Page.</div></footer>
 <div id="toast" role="status" hidden><span></span><button>Annuler</button></div>
 
 <script type="application/json" id="data">[
@@ -179,7 +183,7 @@ function paint(){
  $('viaT').textContent=app?'Les boutons Lire ouvrent l\'app.':'Les boutons Lire ouvrent le site.';
  $('via').textContent=app?'Passer au site':'Passer à l\'app';
  $('via').hidden=!solo;
- document.querySelectorAll('a.go').forEach(e=>aim(e,{v:e.closest('li').dataset.v}));
+ document.querySelectorAll('li a.go').forEach(e=>aim(e,{v:e.closest('li').dataset.v}));
  next=ALL.find(o=>!isR(o))||null;
  const n=ALL.filter(isR).length,fin=ARCS.filter(a=>a.i.every(isR)).length;
  $('cnt').textContent=n;
@@ -246,6 +250,7 @@ $('im').onclick=()=>{
 let ref=null,remote=null,exists=false,busy=false;
 const say=t=>$('sync').textContent=t;
 async function push(){
+ if(solo){soon();return}
  if(!ref||!remote||busy)return;
  const d={};for(const k in log)if(log[k]!==remote[k]&&Math.abs(log[k])>=Math.abs(remote[k]||0))d[k]=log[k];
  if(!Object.keys(d).length)return;
@@ -256,6 +261,7 @@ async function push(){
 }
 async function sync(){
  say('Enregistré sur cet appareil');
+ if(solo){$('gist').hidden=false;gUi();gSync();return}
  try{
   const [db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
   const id=db&&await user?.id();if(!id)return;
@@ -269,6 +275,46 @@ async function sync(){
   },()=>{ref=null;say('Enregistré sur cet appareil')});
  }catch{}
 }
+// Version hébergée : sauvegarde dans un Gist secret du compte GitHub de la personne.
+const GF='ma-route-marvel.json',GK=KEY+'-gist',IDS=new Set(ALL.map(o=>o.v));
+let g=null,gBusy=false,gAgain=false,gTm;
+try{g=JSON.parse(localStorage.getItem(GK))}catch{}
+const gSave=()=>{try{g?localStorage.setItem(GK,JSON.stringify(g)):localStorage.removeItem(GK)}catch{}};
+const gUi=t=>{$('gOff').hidden=!!g;$('gOn').hidden=!g;$('gT').textContent=t||(g?'Cet appareil est connecté à ton Gist GitHub. Connecte tes autres appareils avec la même clé.':'Connecte ton compte GitHub pour sauvegarder ta progression et la retrouver sur tous tes appareils.')};
+const soon=()=>{if(!g)return;clearTimeout(gTm);gTm=setTimeout(gSync,1200)};
+async function gh(path,method='GET',body){
+ const x=await fetch('https://api.github.com'+path,{method,cache:'no-store',keepalive:method!=='GET',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+(g?.t||'')},body:body&&JSON.stringify(body)});
+ if(!x.ok)throw x.status;return x.json()}
+const pack=()=>({files:{[GF]:{content:JSON.stringify({read:log})}}});
+async function gFind(){
+ for(let p=1;p<=10;p++){const l=await gh('/gists?per_page=100&page='+p),m=l.find(x=>x.files[GF]);if(m)return m.id;if(l.length<100)break}
+ return (await gh('/gists','POST',{description:'Ma route Marvel : progression de lecture',public:false,...pack()})).id}
+async function gSync(){
+ if(!g)return;if(gBusy){gAgain=true;return}
+ clearTimeout(gTm);gTm=0;gBusy=true;gAgain=false;say('Synchronisation…');
+ try{
+  if(!g.id){const id=await gFind();if(!g)throw 0;g.id=id;gSave()}
+  const x=await gh('/gists/'+g.id);let r={};
+  try{r=JSON.parse(x.files[GF].content).read||{}}catch{}
+  let ch=false;
+  for(const k in r)if(IDS.has(k)&&Number.isFinite(r[k])&&Math.abs(r[k])>Math.abs(log[k]||0)){log[k]=r[k];ch=true}
+  if(ch){save();paint()}
+  if(Object.keys(log).some(k=>log[k]!==r[k]))await gh('/gists/'+g.id,'PATCH',pack());
+  if(g){say('Synchronisé avec GitHub');gUi()}
+ }catch(e){
+  if(!g){}
+  else if(e===401||e===403&&!g.id){g=null;gSave();gUi('GitHub a refusé la clé. Vérifie qu\'elle est complète, non expirée et que la case « gist » est cochée.');say('Enregistré sur cet appareil')}
+  else if(e===404&&g?.id){delete g.id;gSave();say('Sauvegarde introuvable, nouvel essai…');gAgain=true}
+  else if(e===404){g=null;gSave();gUi('Cette clé n\'a pas accès aux Gists. Crée-en une avec la case « gist » cochée.');say('Enregistré sur cet appareil')}
+  else say('Pas encore envoyé à GitHub, enregistré ici');
+ }
+ gBusy=false;if(gAgain)soon();
+}
+$('gC').onclick=()=>{const t=$('gK').value.trim();if(!t)return;g={t};$('gK').value='';gSave();gUi('Connexion à GitHub…');gSync()};
+$('gK').onkeydown=e=>{if(e.key==='Enter')$('gC').click()};
+$('gN').onclick=()=>gSync();
+$('gD').onclick=()=>{clearTimeout(gTm);g=null;gSave();gUi('Appareil déconnecté. Ta progression reste ici et dans ton Gist.');say('Enregistré sur cet appareil')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&g&&gTm)gSync()});
 addEventListener('online',()=>push());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)push()});
 
